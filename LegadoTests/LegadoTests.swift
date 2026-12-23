@@ -79,4 +79,20 @@ final class LegadoTests: XCTestCase {
         XCTAssertEqual(book.index, 3)
         XCTAssertEqual(book.offset, 28)
     }
+
+    func testOldAndNewReaderPreferencesRoundTrip() throws {
+        let old=try JSONDecoder().decode(Preferences.self,from:Data(#"{"size":24,"spacing":9,"paragraph":14,"bold":true,"theme":2,"turning":1}"#.utf8))
+        XCTAssertEqual(old.size,24)
+        XCTAssertEqual(old.marginLeft,16)
+        XCTAssertEqual(old.indent,2)
+        XCTAssertEqual(old.weight,1)
+
+        var updated=old
+        updated.marginLeft=30
+        updated.indent=3
+        updated.headerLeft=7
+        updated.backgroundHex="#EFE1C2"
+        let roundTrip=try JSONDecoder().decode(Preferences.self,from:JSONEncoder().encode(updated))
+        XCTAssertEqual(roundTrip,updated)
+    }
 }

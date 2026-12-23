@@ -20,6 +20,7 @@ struct ReaderView:View {
     @State private var loading=true
     @State private var error=""
     @State private var request:Task<Void,Never>?
+    @State private var renderJob:Task<Void,Never>?
     @State private var saveJob:Task<Void,Never>?
     @State private var confirm=false
     @State private var note=""
@@ -30,30 +31,34 @@ struct ReaderView:View {
     @State private var sheetMessage=""
     var prefs:Preferences {lib.prefs}
     var title:String {chapters.indices.contains(book.index) ? LocalBooks.filtered(chapters[book.index].title,book:book,rules:lib.sources(.replace),title:true):book.name}
-    var theme:(UIColor,UIColor) {Style.colors[prefs.theme]}
+    var theme:(UIColor,UIColor) {Style.palette(prefs)}
     var page:Int {ranges.lastIndex(where:{$0.location<=book.offset}) ?? 0}
     var voice:VoiceConfig? {lib.config(prefs.engine).map{VoiceConfig($0)}}
     var highlight:NSRange? {audio.segment.map{NSRange(location:$0.offset,length:$0.text.utf16.count)}}
     var body:some View {
         VStack(spacing:4) {
             header
+            if prefs.showHeader {readerHeader}
             GeometryReader {proxy in
                 ZStack {
                     if loading {ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)}
                     else if !error.isEmpty {ContentUnavailableView {Label("无法打开章节",systemImage:"exclamationmark.book.closed")}description:{Text(error)}actions:{Button("重新加载"){load(book.index,offset:book.offset)}}}
                     else {pages}
-                }.onChange(of:proxy.size,initial:true){size=proxy.size;render()}
-            }.padding(.horizontal,21)
+                }.onChange(of:proxy.size,initial:true){size=proxy.size;scheduleRender()}
+            }
+            .padding(.leading,prefs.marginLeft).padding(.trailing,prefs.marginRight)
+            .padding(.top,prefs.marginTop).padding(.bottom,prefs.marginBottom)
+            if prefs.showFooter {readerFooter}
             footer
         }
         .foregroundStyle(Color(uiColor:theme.1))
         .background {Color(uiColor:theme.0).ignoresSafeArea().overlay {
             if !prefs.background.isEmpty,let image=UIImage(contentsOfFile:Library.root.appendingPathComponent("paper.jpg").path) {
-                GeometryReader {proxy in Image(uiImage:image).resizable().scaledToFill().frame(width:proxy.size.width,height:proxy.size.height).clipped().opacity(0.32)}.ignoresSafeArea()
+                GeometryReader {proxy in Image(uiImage:image).resizable().scaledToFill().frame(width:proxy.size.width,height:proxy.size.height).clipped().opacity(prefs.backgroundAlpha/100)}.ignoresSafeArea()
             }
         }}
         .statusBarHidden(prefs.hideStatus)
-        .sheet(item:$panel,onDismiss:{render()}) {item in
+        .sheet(item:$panel) {item in
             NavigationStack{panelView(item).navigationTitle(item.rawValue).navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.confirmationAction){Button("完成"){panel=nil}}}}
         }
         .alert("朗读失败",isPresented:Binding(get:{audio.error != nil},set:{if !$0 {audio.error=nil}})){Button("好"){}}message:{Text(audio.error ?? "")}
@@ -62,23 +67,25 @@ struct ReaderView:View {
             Button("继续"){if let v=voice {UserDefaults.standard.set(true,forKey:v.consentKey)};speak()}
         }message:{Text("朗读正文将分段发送至 \(voice?.name ?? "")，可能产生费用。")}
         .task {await begin()}
+        .onAppear {UIDevice.current.isBatteryMonitoringEnabled=true}
         .onChange(of:prefs){old,new in
             if old.direction != new.direction {AppDelegate.orient(new.direction)}
-            render()
+            let needsReflow=old.size != new.size || old.spacing != new.spacing || old.paragraph != new.paragraph || old.letterSpacing != new.letterSpacing || old.indent != new.indent || old.turning != new.turning || old.font != new.font || old.weight != new.weight || old.bold != new.bold || old.conversion != new.conversion || old.theme != new.theme || old.textHex != new.textHex
+            if needsReflow {scheduleRender()}
             if audio.active && (old.engine != new.engine || old.speed != new.speed || old.minutes != new.minutes) {audio.stop()}
         }
         .onChange(of:audio.segment){_,s in if let s {move(s.offset)}}
         .onChange(of:phase){if phase != .active {save()}}
         .onDisappear {
-            request?.cancel();saveJob?.cancel();audio.stop();audio.onEnd=nil;audio.skip=nil;save()
-            AppDelegate.orient(0)
+            request?.cancel();renderJob?.cancel();saveJob?.cancel();audio.stop();audio.onEnd=nil;audio.skip=nil;save()
+            AppDelegate.orient(0);UIDevice.current.isBatteryMonitoringEnabled=false
             if prefs.autoSync {let b=book;lib.perform{try await lib.sync(b)}}
         }
     }
     var header:some View {
         HStack {
             if menu {Button{dismiss()}label:{Image(systemName:"chevron.down").frame(width:38,height:38)}}
-            Text(title).lineLimit(1).font(menu ? .subheadline.weight(.medium):.caption).opacity(menu ? 1:0.6)
+            if prefs.titleMode != 2 {Text(title).lineLimit(1).font(.system(size:prefs.titleSize,weight:prefs.weight == 1 ? .semibold:.regular)).frame(maxWidth:.infinity,alignment:prefs.titleMode == 1 ? .center:.leading).padding(.top,prefs.titleTop).padding(.bottom,prefs.titleBottom).opacity(menu ? 1:0.6)}
             Spacer()
             if menu {
                 Button{panel = .search}label:{Image(systemName:"magnifyingglass").frame(width:36,height:38)}
@@ -90,6 +97,50 @@ struct ReaderView:View {
                 } label:{Image(systemName:"ellipsis.circle").frame(width:36,height:38)}
             }
         }.frame(height:42).padding(.horizontal,15)
+    }
+    var readerHeader:some View {
+        VStack(spacing:0) {
+            HStack(spacing:4) {
+                info(prefs.headerLeft,alignment:.leading)
+                info(prefs.headerCenter,alignment:.center)
+                info(prefs.headerRight,alignment:.trailing)
+            }
+            .padding(.top,prefs.headerTop).padding(.bottom,prefs.headerBottom)
+            .padding(.leading,prefs.headerLeftMargin).padding(.trailing,prefs.headerRightMargin)
+            if prefs.showHeaderLine {Divider().padding(.horizontal,prefs.headerLeftMargin)}
+        }.font(.caption2).foregroundStyle(Color(uiColor:theme.1).opacity(0.7))
+    }
+    var readerFooter:some View {
+        VStack(spacing:0) {
+            if prefs.showFooterLine {Divider().padding(.horizontal,prefs.footerLeftMargin)}
+            HStack(spacing:4) {
+                info(prefs.footerLeft,alignment:.leading)
+                info(prefs.footerCenter,alignment:.center)
+                info(prefs.footerRight,alignment:.trailing)
+            }
+            .padding(.top,prefs.footerTop).padding(.bottom,prefs.footerBottom)
+            .padding(.leading,prefs.footerLeftMargin).padding(.trailing,prefs.footerRightMargin)
+        }.font(.caption2).foregroundStyle(Color(uiColor:theme.1).opacity(0.7))
+    }
+    @ViewBuilder func info(_ value:Int,alignment:HorizontalAlignment)->some View {
+        let pageText="\(page+1) / \(max(1,ranges.count))"
+        let percentage="\(Int(100*Double(book.offset)/Double(max(1,text.utf16.count))))%"
+        let battery=UIDevice.current.batteryLevel >= 0 ? "🔋 \(Int(UIDevice.current.batteryLevel*100))%":"🔋"
+        let content:String = switch value {
+        case 1: book.name
+        case 2: Date.now.formatted(date:.omitted,time:.shortened)
+        case 3: battery
+        case 4: pageText
+        case 5: percentage
+        case 6: pageText+" · "+percentage
+        case 7: title
+        case 8: Date.now.formatted(date:.omitted,time:.shortened)+" · "+battery
+        case 9: Date.now.formatted(date:.omitted,time:.shortened)+" · "+battery
+        case 10: battery
+        case 11: percentage
+        default: ""
+        }
+        Text(content).lineLimit(1).frame(maxWidth:.infinity,alignment:alignment == .leading ? .leading:alignment == .trailing ? .trailing:.center)
     }
     var footer:some View {
         VStack(spacing:8) {
@@ -187,6 +238,14 @@ struct ReaderView:View {
         ranges=prefs.turning==0 ? []:Style.ranges(rendered,size:size)
         jump+=1
     }
+    func scheduleRender(){
+        renderJob?.cancel()
+        renderJob=Task {
+            do {try await Task.sleep(for:.milliseconds(140))} catch {return}
+            guard !Task.isCancelled else{return}
+            render()
+        }
+    }
     func loadImages()async {
         guard let regex=try? NSRegularExpression(pattern:#"\[\[img:(.*?)\]\]"#) else {return}
         let input=text as NSString
@@ -224,7 +283,7 @@ struct ReaderView:View {
     }
     @ViewBuilder func panelView(_ which:Panel)->some View {
         switch which {
-        case .style:ReaderSettings()
+        case .style:ReaderSettings(prefs:$lib.prefs,previewTitle:title,previewText:String(text.prefix(1_200)))
         case .replace:ConfigList(kind:.replace)
         case .speech:
             Form {

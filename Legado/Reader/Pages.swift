@@ -10,6 +10,12 @@ enum Style {
         (UIColor(red:0.84,green:0.91,blue:0.83,alpha:1),UIColor(red:0.11,green:0.20,blue:0.16,alpha:1)),
         (UIColor(white:0.09,alpha:1),UIColor(white:0.74,alpha:1))
     ]
+    static func palette(_ prefs:Preferences)->(UIColor,UIColor) {
+        let base=colors[min(max(prefs.theme,0),colors.count-1)]
+        let background=UIColor(hex:prefs.backgroundHex) ?? base.0
+        let text=UIColor(hex:prefs.textHex) ?? base.1
+        return (background.withAlphaComponent(min(1,max(0,prefs.backgroundAlpha/100))),text)
+    }
     static func register(_ file:URL)->String? {
         CTFontManagerRegisterFontsForURL(file as CFURL,.process,nil)
         guard let data=CGDataProvider(url:file as CFURL),let font=CGFont(data),let name=font.postScriptName else {return nil}
@@ -17,15 +23,20 @@ enum Style {
     }
     static func font(_ prefs:Preferences)->UIFont {
         if !prefs.font.isEmpty,let face=UIFont(name:prefs.font,size:prefs.size) {
-            if prefs.bold,let bold=face.fontDescriptor.withSymbolicTraits(.traitBold) {return UIFont(descriptor:bold,size:prefs.size)}
+            let traits=prefs.weight==1 ? UIFontDescriptor.SymbolicTraits.traitBold:prefs.weight==2 ? .traitCondensed:[]
+            if !traits.isEmpty,let adjusted=face.fontDescriptor.withSymbolicTraits(traits) {return UIFont(descriptor:adjusted,size:prefs.size)}
             return face
         }
-        return .systemFont(ofSize:prefs.size,weight:prefs.bold ? .semibold:.regular)
+        let weight:UIFont.Weight=prefs.weight==1 ? .semibold:prefs.weight==2 ? .light:.regular
+        return .systemFont(ofSize:prefs.size,weight:weight)
     }
     static func attributed(_ text:String,_ prefs:Preferences,images:[String:UIImage],size:CGSize)->NSAttributedString {
         let p=NSMutableParagraphStyle()
-        p.lineSpacing=prefs.spacing;p.paragraphSpacing=prefs.paragraph;p.lineBreakMode = .byCharWrapping
-        let result=NSMutableAttributedString(string:text,attributes:[.font:font(prefs),.foregroundColor:colors[prefs.theme].1,.paragraphStyle:p])
+        p.lineSpacing=prefs.spacing;p.paragraphSpacing=prefs.paragraph;p.firstLineHeadIndent=prefs.indent*prefs.size;p.lineBreakMode = .byCharWrapping
+        p.alignment = .justified
+        var attributes:[NSAttributedString.Key:Any]=[.font:font(prefs),.foregroundColor:palette(prefs).1,.paragraphStyle:p,.kern:prefs.letterSpacing]
+        if prefs.underline {attributes[.underlineStyle]=NSUnderlineStyle.single.rawValue}
+        let result=NSMutableAttributedString(string:text,attributes:attributes)
         if let regex=try? NSRegularExpression(pattern:#"\[\[img:(.*?)\]\]"#) {
             for match in regex.matches(in:text,range:NSRange(location:0,length:result.length)).reversed(){
                 let key=(text as NSString).substring(with:match.range(at:1))
@@ -58,6 +69,19 @@ enum Style {
             result.append(range);end=NSMaxRange(range)
         }
         return result
+    }
+}
+extension UIColor {
+    convenience init?(hex:String) {
+        var value=hex.trimmingCharacters(in:CharacterSet(charactersIn:"#"))
+        if value.count==3 {value=value.map{"\($0)\($0)"}.joined()}
+        guard value.count==6,let number=UInt(value,radix:16) else{return nil}
+        self.init(red:CGFloat((number>>16)&255)/255,green:CGFloat((number>>8)&255)/255,blue:CGFloat(number&255)/255,alpha:1)
+    }
+    var hex:String {
+        var r:CGFloat=0,g:CGFloat=0,b:CGFloat=0,a:CGFloat=0
+        getRed(&r,green:&g,blue:&b,alpha:&a)
+        return String(format:"#%02X%02X%02X",Int(r*255),Int(g*255),Int(b*255))
     }
 }
 struct PageText:UIViewRepresentable {

@@ -24,6 +24,12 @@ final class Store {
         let data=try JSONEncoder().encode(value)
         try db.write { db in try db.execute(sql:"INSERT OR REPLACE INTO \(table) VALUES (?,?)",arguments:[id,data]) }
     }
+    func putAsync<T:Encodable>(_ value:T,_ table:String,_ id:String="all") throws {
+        let data=try JSONEncoder().encode(value)
+        db.asyncWriteWithoutTransaction { db in
+            try? db.execute(sql:"INSERT OR REPLACE INTO \(table) VALUES (?,?)",arguments:[id,data])
+        }
+    }
     func save(_ item:ShelfItem, bodies:[String:String], books:[Book]) throws {
         let list=try JSONEncoder().encode(books)
         let chapters=try JSONEncoder().encode(item.chapters)
@@ -51,6 +57,7 @@ final class Store {
 }
 
 @MainActor final class Library:ObservableObject {
+    private var prefsSaveTask:Task<Void,Never>?
     let store:Store
     @Published var books:[Book]=[]
     @Published var configs:[Config]=[]
@@ -84,7 +91,15 @@ final class Store {
     func persist<T:Encodable>(_ value:T,_ name:String) {
         do {try store.put(value,name)} catch {message=error.localizedDescription}
     }
-    func savePrefs() { persist(prefs,"settings") }
+    func savePrefs(immediate:Bool=false) {
+        prefsSaveTask?.cancel()
+        let value=prefs
+        prefsSaveTask=Task {
+            if !immediate {do {try await Task.sleep(for:.milliseconds(180))} catch {return}}
+            guard !Task.isCancelled else{return}
+            do {try store.putAsync(value,"settings")} catch {message=error.localizedDescription}
+        }
+    }
     func sources(_ kind:Kind)->[Config] { configs.filter{$0.kind==kind} }
     func config(_ id:String)->Config? { configs.first{$0.id==id} }
     func upsert(_ entry:Config, replacing old:String?=nil) throws {

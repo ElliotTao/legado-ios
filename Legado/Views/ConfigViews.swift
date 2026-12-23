@@ -6,51 +6,25 @@ struct ConfigList:View {
     @State private var editor:Config?
     @State private var export:ExportFile?
     @State private var search=""
+    @State private var selecting=false
+    @State private var selected=Set<String>()
+    @State private var batchDelete=false
     @State private var delete:Config?
     @State private var confirm:Config?
     var rows:[Config] {lib.sources(kind).filter{search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)}}
     var body:some View {
         List {
-            if kind == .tts {
-                Section("当前朗读方式"){
-                    Button {lib.prefs.engine=""} label:{HStack{Label("系统语音",systemImage:"iphone");Spacer();if lib.prefs.engine.isEmpty {Image(systemName:"checkmark")}}}
-                    Button("从 Fish Audio 模板新建",systemImage:"plus.rectangle.on.rectangle"){editor=try? VoiceConfig.fish.config()}
-                }
-            }
+            voiceSection
             Section {
                 if rows.isEmpty {ContentUnavailableView("暂无\(kind.title)",systemImage:kind.icon,description:Text("使用右上角添加，或从文件、剪贴板和网址导入。"))}
-                ForEach(rows){entry in
-                    HStack {
-                        Button{editor=entry}label:{
-                            VStack(alignment:.leading,spacing:6) {
-                                Text(entry.name).foregroundStyle(.primary).lineLimit(1)
-                                Text(description(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                        if kind == .tts {
-                            Button(lib.prefs.engine==entry.id ? "使用中":"使用"){confirm=entry}.buttonStyle(.bordered).disabled(lib.prefs.engine==entry.id)
-                        } else {
-                            Toggle("启用",isOn:Binding(get:{entry.enabled},set:{value in
-                                var c=entry;c.data[kind.enabledKey]=value
-                                do {try lib.upsert(c)}catch{lib.message=error.localizedDescription}
-                            })).labelsHidden()
-                        }
-                    }
-                    .swipeActions{
-                        Button("删除",role:.destructive){delete=entry}
-                        Button("导出"){share([entry])}.tint(.blue)
-                        Button("复制"){var d=entry.data;d.removeValue(forKey:kind.key);d[kind.nameKey]=entry.name+" 副本";editor=Config(kind,d)}.tint(.orange)
-                    }
-                }
+                ForEach(rows){entry in configRow(entry)}
             } header:{Text("\(kind.title) · \(rows.count)")}
             if !rows.isEmpty {Button("导出全部",systemImage:"square.and.arrow.up"){share(lib.sources(kind))}}
         }
         .navigationTitle(kind.title+"管理").navigationBarTitleDisplayMode(.inline)
         .searchable(text:$search,prompt:"搜索\(kind.title)")
-        .toolbar{ToolbarItemGroup(placement:.topBarTrailing){
-            ImportMenu(kind:kind)
-            Button{editor=Config(kind)}label:{Image(systemName:"plus")}
-        }}
+        .toolbar{toolbarItems}
+        .safeAreaInset(edge:.bottom){batchBar}
         .sheet(item:$editor){entry in
             NavigationStack {
                 if kind == .tts {VoiceEditor(config:entry)}
@@ -59,20 +33,80 @@ struct ConfigList:View {
         }
         .sheet(item:$export){item in ShareSheet(url:item.url)}
         .confirmationDialog("删除此\(kind.title)？",isPresented:Binding(get:{delete != nil},set:{if !$0 {delete=nil}}),titleVisibility:.visible,presenting:delete){entry in
-            Button("删除",role:.destructive){
-                if kind == .tts {try? Vault.set("",for:VoiceConfig(entry).account)}
-                if lib.prefs.engine==entry.id {lib.prefs.engine=""}
-                lib.configs.removeAll{$0.id==entry.id};lib.persist(lib.configs,"configs")
-            }
+            Button("删除",role:.destructive){remove([entry])}
         }
+        .confirmationDialog("删除选中的 \(selected.count) 个\(kind.title)？",isPresented:$batchDelete,titleVisibility:.visible){
+            Button("删除选中项",role:.destructive){remove(rows.filter{selected.contains($0.id)});selected=[];selecting=false}
+        } message:{Text("删除后无法撤销。")}
         .alert("启用在线朗读",isPresented:Binding(get:{confirm != nil},set:{if !$0 {confirm=nil}}),presenting:confirm){entry in
             Button("取消",role:.cancel){}
             Button("启用"){let c=VoiceConfig(entry);UserDefaults.standard.set(true,forKey:c.consentKey);lib.prefs.engine=entry.id}
         } message:{entry in Text("将把朗读正文分段发送至 \(URL(string:VoiceConfig(entry).url)?.host ?? entry.name)，可能产生费用。")}
     }
+    @ViewBuilder private var voiceSection:some View {
+        if kind == .tts {
+            Section("当前朗读方式"){
+                Button {lib.prefs.engine=""} label:{HStack{Label("系统语音",systemImage:"iphone");Spacer();if lib.prefs.engine.isEmpty {Image(systemName:"checkmark")}}}
+                Button("从 Fish Audio 模板新建",systemImage:"plus.rectangle.on.rectangle"){editor=try? VoiceConfig.fish.config()}
+            }
+        }
+    }
+    @ToolbarContentBuilder private var toolbarItems:some ToolbarContent {
+        ToolbarItemGroup(placement:.topBarTrailing){
+            if selecting {Button("全选"){selected=Set(rows.map(\.id))}}
+            else {ImportMenu(kind:kind);Button{editor=Config(kind)}label:{Image(systemName:"plus")}}
+            Button(selecting ? "完成":"批量") {if selecting {selected=[]};selecting.toggle()}
+        }
+    }
+    @ViewBuilder private var batchBar:some View {
+        if selecting {
+            HStack(spacing:16) {
+                Menu {
+                    Button("启用选中项",systemImage:"checkmark.circle"){setEnabled(true)}
+                    Button("停用选中项",systemImage:"slash.circle"){setEnabled(false)}
+                    Button("导出选中项",systemImage:"square.and.arrow.up"){share(rows.filter{selected.contains($0.id)})}
+                } label:{Label("操作",systemImage:"ellipsis.circle").frame(maxWidth:.infinity)}.disabled(selected.isEmpty)
+                Button(role:.destructive){batchDelete=true}label:{Label("删除 \(selected.count) 项",systemImage:"trash").frame(maxWidth:.infinity)}.disabled(selected.isEmpty)
+            }.buttonStyle(.bordered).padding(.horizontal,18).padding(.vertical,10).background(.bar)
+        }
+    }
+    private func configRow(_ entry:Config)->some View {
+        HStack {
+            Button {
+                if selecting {if selected.contains(entry.id){selected.remove(entry.id)}else{selected.insert(entry.id)}}
+                else {editor=entry}
+            } label: {
+                Group {
+                    if selecting {Image(systemName:selected.contains(entry.id) ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(selected.contains(entry.id) ? Color.jade:Color.secondary)}
+                    else {VStack(alignment:.leading,spacing:6){Text(entry.name).foregroundStyle(.primary).lineLimit(1);Text(description(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(1)}}
+                }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if !selecting && kind == .tts {
+                Button(lib.prefs.engine==entry.id ? "使用中":"使用"){confirm=entry}.buttonStyle(.bordered).disabled(lib.prefs.engine==entry.id)
+            } else if !selecting {
+                Toggle("启用",isOn:Binding(get:{entry.enabled},set:{value in var c=entry;c.data[kind.enabledKey]=value;do {try lib.upsert(c)}catch{lib.message=error.localizedDescription}})).labelsHidden()
+            }
+        }.swipeActions(edge:.trailing,allowsFullSwipe:false){if !selecting {
+            Button("删除",role:.destructive){delete=entry}
+            Button("导出"){share([entry])}.tint(.blue)
+            Button("复制"){var d=entry.data;d.removeValue(forKey:kind.key);d[kind.nameKey]=entry.name+" 副本";editor=Config(kind,d)}.tint(.orange)
+        }}
+    }
     func description(_ entry:Config)->String {
         if kind == .tts {let v=VoiceConfig(entry);return v.method+" · "+(URL(string:v.url)?.host ?? v.response)}
         return kind == .replace ? entry.data.str("pattern"):entry.data.str(kind.key)
+    }
+    func setEnabled(_ enabled:Bool) {
+        let targets=Set(selected)
+        for index in lib.configs.indices where targets.contains(lib.configs[index].id) {lib.configs[index].data[kind.enabledKey]=enabled}
+        if kind == .tts && !enabled && targets.contains(lib.prefs.engine) {lib.prefs.engine=""}
+        lib.persist(lib.configs,"configs");selected=[];selecting=false
+    }
+    func remove(_ entries:[Config]) {
+        for entry in entries where kind == .tts {try? Vault.set("",for:VoiceConfig(entry).account)}
+        let ids=Set(entries.map(\.id))
+        if ids.contains(lib.prefs.engine) {lib.prefs.engine=""}
+        lib.configs.removeAll{ids.contains($0.id)};lib.persist(lib.configs,"configs")
     }
     func share(_ entries:[Config]) {
         do {

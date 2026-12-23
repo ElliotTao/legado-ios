@@ -40,7 +40,8 @@ struct RootView:View {
         }
         .preferredColorScheme(lib.prefs.appearance==0 ? nil:lib.prefs.appearance==1 ? .light:.dark)
         .onChange(of:lib.prefs){lib.savePrefs()}
-        .onChange(of:phase){if phase != .active {lib.savePrefs()}}
+        .onChange(of:phase){if phase != .active {lib.savePrefs(immediate:true)}}
+        .onDisappear {lib.savePrefs(immediate:true)}
         .onOpenURL { url in
             if url.isFileURL {lib.perform("导入中"){try await lib.importFile(url)};return}
             guard url.scheme=="legado",url.host=="import",let kind=Kind.allCases.first(where:{$0.rawValue.lowercased()==url.lastPathComponent.lowercased()}),let src=URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name=="src"})?.value else {lib.message="无法识别导入链接";return}
