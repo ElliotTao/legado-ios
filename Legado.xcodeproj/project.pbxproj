@@ -1,0 +1,660 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07E8C60A52980721C9058DBB /* LegadoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71CD331C59790FB007D9886 /* LegadoTests.swift */; };
+		0B0EDB8A87CA01765969715B /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECA399983DFAEAA59BED6BD /* Shelf.swift */; };
+		0D04EDD67550AFD7A09131E7 /* LocalBooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A8A389CEBB3FCCF965BD88 /* LocalBooks.swift */; };
+		1031D478C7B3CE76A38E11F6 /* rssSources.json in Resources */ = {isa = PBXBuildFile; fileRef = FB3FAB86CBDAA35BEA83B0F6 /* rssSources.json */; };
+		14EE47EB596443CD928615A8 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 841F8F668C0CC41400697D4B /* Models.swift */; };
+		1B1C6973934798830A6AD532 /* ConfigViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E29D4D44CC4F1A1ED3A4E14A /* ConfigViews.swift */; };
+		20BBBFE597EF067482F95CEC /* GPL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1D926D2C6A298255734E0877 /* GPL.txt */; };
+		27AD58CB7FFBA1DFF653BCE4 /* bookSources.json in Resources */ = {isa = PBXBuildFile; fileRef = 179D4BCC45F755A6CD5BFF90 /* bookSources.json */; };
+		366201E0DB05DE4192BF82D1 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D192631F7D98C93E69C9B25E /* ZIPFoundation */; };
+		3A7EDD85F58CB2D4D6C4F3FD /* Narration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5727A96941A7A896AF0F8C07 /* Narration.swift */; };
+		44475E4A12D038B4CBF7C0B8 /* sample.wav in Resources */ = {isa = PBXBuildFile; fileRef = ED29703668D2E6FBD40546D8 /* sample.wav */; };
+		4842CACE34A69C810C820C33 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 1A057E76B5AEF421EC25EAF6 /* GRDB */; };
+		5F341FB2E9E650F8FC3BBE56 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964D0B9C530F9030795DC7BF /* Rules.swift */; };
+		6B50EBC34D2A798F0C25A1AA /* Fuzi in Frameworks */ = {isa = PBXBuildFile; productRef = 9FC1AA34F2E3978B9396EC90 /* Fuzi */; };
+		712B3AE4134A4EB1A7476526 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = F679ABA63CD2BD11E85A4BA4 /* SwiftSoup */; };
+		7A3C0F0000D8867F20F011F5 /* ThirdParty.txt in Resources */ = {isa = PBXBuildFile; fileRef = 47E00E2F6383B0B5CD735ED3 /* ThirdParty.txt */; };
+		7A4BE28EBB595BC36C55E219 /* VoiceEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4527E2A5B241DF99FE6F072A /* VoiceEditor.swift */; };
+		7B0D2908257809D63BE0516F /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3127CBF1DA64322F78B27C /* Transfer.swift */; };
+		81001E5A16AC5015F82210CE /* Pages.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E349DFB3A2A2FF5271A982 /* Pages.swift */; };
+		81D7661F35D85BB73A66E717 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4BE8A65F4024BC154C862F75 /* MarkdownUI */; };
+		82607F2D84CC026FF69056CD /* sample.epub in Resources */ = {isa = PBXBuildFile; fileRef = 12B61D0C7AE384EF51071B57 /* sample.epub */; };
+		85F3664EB88C09D78AE55377 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 745D29A1C38C7CC05B260B2B /* Assets.xcassets */; };
+		AC13B72DE4256EE0A6A3A039 /* httpTTS.json in Resources */ = {isa = PBXBuildFile; fileRef = 4211652CD5B869533D2AD613 /* httpTTS.json */; };
+		ACF401D558D19B51B021FD3D /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC30E094AB0F2FF892DC3071 /* Settings.swift */; };
+		B0E8AB631FEA59190AF537D2 /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBC8E75B29DCB2227B830BF6 /* Network.swift */; };
+		BC4F3DBE6AE72F01D9ACE782 /* LegadoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605CC8429F35E3D40CB97EC7 /* LegadoApp.swift */; };
+		C14C8A594F20EB59010F8D76 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D14F265A351DB7B57E196A1 /* Library.swift */; };
+		C85F727D54F484F8657B0F9E /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549F7195886306BA87D73C87 /* ReaderView.swift */; };
+		DD12C113D363123B8EB175D7 /* novel.json in Resources */ = {isa = PBXBuildFile; fileRef = B5882F232DAF94C8FC43763F /* novel.json */; };
+		E881A5DEBFE58A55C3919DF4 /* Discover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6005246589D1003C7AA13BD7 /* Discover.swift */; };
+		F251FA83E39AB3E1413BA2C2 /* VoiceConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CBF7BAF24A85F0DD4F23DC /* VoiceConfig.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6EFBA978D2E19D135BA78261 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C88D041936DFBF20C4AA23 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 545F723F8243B8264D863A84;
+			remoteInfo = Legado;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00A8A389CEBB3FCCF965BD88 /* LocalBooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBooks.swift; sourceTree = "<group>"; };
+		12B61D0C7AE384EF51071B57 /* sample.epub */ = {isa = PBXFileReference; path = sample.epub; sourceTree = "<group>"; };
+		179D4BCC45F755A6CD5BFF90 /* bookSources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bookSources.json; sourceTree = "<group>"; };
+		1D926D2C6A298255734E0877 /* GPL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = GPL.txt; sourceTree = "<group>"; };
+		4211652CD5B869533D2AD613 /* httpTTS.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = httpTTS.json; sourceTree = "<group>"; };
+		4527E2A5B241DF99FE6F072A /* VoiceEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEditor.swift; sourceTree = "<group>"; };
+		47E00E2F6383B0B5CD735ED3 /* ThirdParty.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdParty.txt; sourceTree = "<group>"; };
+		4D14F265A351DB7B57E196A1 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		549F7195886306BA87D73C87 /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
+		5727A96941A7A896AF0F8C07 /* Narration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Narration.swift; sourceTree = "<group>"; };
+		5E494EB6E5276C0FA16C637F /* Legado.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Legado.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6005246589D1003C7AA13BD7 /* Discover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Discover.swift; sourceTree = "<group>"; };
+		605CC8429F35E3D40CB97EC7 /* LegadoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegadoApp.swift; sourceTree = "<group>"; };
+		6E3127CBF1DA64322F78B27C /* Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transfer.swift; sourceTree = "<group>"; };
+		745D29A1C38C7CC05B260B2B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		76DBD1B7FF95C9C4781CC036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		841F8F668C0CC41400697D4B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		964D0B9C530F9030795DC7BF /* Rules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rules.swift; sourceTree = "<group>"; };
+		96CBF7BAF24A85F0DD4F23DC /* VoiceConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceConfig.swift; sourceTree = "<group>"; };
+		A71CD331C59790FB007D9886 /* LegadoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegadoTests.swift; sourceTree = "<group>"; };
+		AECA399983DFAEAA59BED6BD /* Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelf.swift; sourceTree = "<group>"; };
+		B5882F232DAF94C8FC43763F /* novel.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = novel.json; sourceTree = "<group>"; };
+		C2E349DFB3A2A2FF5271A982 /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
+		CBC8E75B29DCB2227B830BF6 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
+		E29D4D44CC4F1A1ED3A4E14A /* ConfigViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigViews.swift; sourceTree = "<group>"; };
+		EC30E094AB0F2FF892DC3071 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		ED29703668D2E6FBD40546D8 /* sample.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sample.wav; sourceTree = "<group>"; };
+		FB3FAB86CBDAA35BEA83B0F6 /* rssSources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = rssSources.json; sourceTree = "<group>"; };
+		FE0C1C8D2F318FBFA601C6B7 /* LegadoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LegadoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BDE26A88C38E7B77E5A21773 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4842CACE34A69C810C820C33 /* GRDB in Frameworks */,
+				712B3AE4134A4EB1A7476526 /* SwiftSoup in Frameworks */,
+				366201E0DB05DE4192BF82D1 /* ZIPFoundation in Frameworks */,
+				6B50EBC34D2A798F0C25A1AA /* Fuzi in Frameworks */,
+				81D7661F35D85BB73A66E717 /* MarkdownUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		07DF17415EF26436E68C61AE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E29D4D44CC4F1A1ED3A4E14A /* ConfigViews.swift */,
+				6005246589D1003C7AA13BD7 /* Discover.swift */,
+				EC30E094AB0F2FF892DC3071 /* Settings.swift */,
+				AECA399983DFAEAA59BED6BD /* Shelf.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		2EFA8535A04955DF845418B2 = {
+			isa = PBXGroup;
+			children = (
+				5D63B928D47EE3FF922ED119 /* Legado */,
+				8A026352A08576F4BA363FAC /* LegadoTests */,
+				7A9998A08F31415169D8903D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5D63B928D47EE3FF922ED119 /* Legado */ = {
+			isa = PBXGroup;
+			children = (
+				745D29A1C38C7CC05B260B2B /* Assets.xcassets */,
+				1D926D2C6A298255734E0877 /* GPL.txt */,
+				76DBD1B7FF95C9C4781CC036 /* Info.plist */,
+				605CC8429F35E3D40CB97EC7 /* LegadoApp.swift */,
+				47E00E2F6383B0B5CD735ED3 /* ThirdParty.txt */,
+				F6652446051FEC479B6F81D6 /* Core */,
+				D4BD7C6865BC78D4F09D8C32 /* Reader */,
+				DD6A598711EFCD6E8A653D88 /* Speech */,
+				07DF17415EF26436E68C61AE /* Views */,
+			);
+			path = Legado;
+			sourceTree = "<group>";
+		};
+		7A9998A08F31415169D8903D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5E494EB6E5276C0FA16C637F /* Legado.app */,
+				FE0C1C8D2F318FBFA601C6B7 /* LegadoTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8A026352A08576F4BA363FAC /* LegadoTests */ = {
+			isa = PBXGroup;
+			children = (
+				A71CD331C59790FB007D9886 /* LegadoTests.swift */,
+				BAA8AFC87CB58A7A601A3053 /* Fixtures */,
+			);
+			path = LegadoTests;
+			sourceTree = "<group>";
+		};
+		BAA8AFC87CB58A7A601A3053 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				179D4BCC45F755A6CD5BFF90 /* bookSources.json */,
+				4211652CD5B869533D2AD613 /* httpTTS.json */,
+				B5882F232DAF94C8FC43763F /* novel.json */,
+				FB3FAB86CBDAA35BEA83B0F6 /* rssSources.json */,
+				12B61D0C7AE384EF51071B57 /* sample.epub */,
+				ED29703668D2E6FBD40546D8 /* sample.wav */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		D4BD7C6865BC78D4F09D8C32 /* Reader */ = {
+			isa = PBXGroup;
+			children = (
+				C2E349DFB3A2A2FF5271A982 /* Pages.swift */,
+				549F7195886306BA87D73C87 /* ReaderView.swift */,
+			);
+			path = Reader;
+			sourceTree = "<group>";
+		};
+		DD6A598711EFCD6E8A653D88 /* Speech */ = {
+			isa = PBXGroup;
+			children = (
+				5727A96941A7A896AF0F8C07 /* Narration.swift */,
+				96CBF7BAF24A85F0DD4F23DC /* VoiceConfig.swift */,
+				4527E2A5B241DF99FE6F072A /* VoiceEditor.swift */,
+			);
+			path = Speech;
+			sourceTree = "<group>";
+		};
+		F6652446051FEC479B6F81D6 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				4D14F265A351DB7B57E196A1 /* Library.swift */,
+				00A8A389CEBB3FCCF965BD88 /* LocalBooks.swift */,
+				841F8F668C0CC41400697D4B /* Models.swift */,
+				CBC8E75B29DCB2227B830BF6 /* Network.swift */,
+				964D0B9C530F9030795DC7BF /* Rules.swift */,
+				6E3127CBF1DA64322F78B27C /* Transfer.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		545F723F8243B8264D863A84 /* Legado */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1799323148C07C0AECB8B810 /* Build configuration list for PBXNativeTarget "Legado" */;
+			buildPhases = (
+				CCC49AA83A8F2A053690E358 /* Sources */,
+				FB93DF81CD275AAACC1099D7 /* Resources */,
+				BDE26A88C38E7B77E5A21773 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Legado;
+			packageProductDependencies = (
+				1A057E76B5AEF421EC25EAF6 /* GRDB */,
+				F679ABA63CD2BD11E85A4BA4 /* SwiftSoup */,
+				D192631F7D98C93E69C9B25E /* ZIPFoundation */,
+				9FC1AA34F2E3978B9396EC90 /* Fuzi */,
+				4BE8A65F4024BC154C862F75 /* MarkdownUI */,
+			);
+			productName = Legado;
+			productReference = 5E494EB6E5276C0FA16C637F /* Legado.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8086C70D204522BE22D900CC /* LegadoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 451503E854E225B81AFF0929 /* Build configuration list for PBXNativeTarget "LegadoTests" */;
+			buildPhases = (
+				5A75EE015A537D14B822DE9A /* Sources */,
+				2ADE77793C20B552E7F80D26 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				17A0898F1AAAAAB662625624 /* PBXTargetDependency */,
+			);
+			name = LegadoTests;
+			packageProductDependencies = (
+			);
+			productName = LegadoTests;
+			productReference = FE0C1C8D2F318FBFA601C6B7 /* LegadoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		97C88D041936DFBF20C4AA23 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					545F723F8243B8264D863A84 = {
+						DevelopmentTeam = "";
+					};
+					8086C70D204522BE22D900CC = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = C5A9AF168B7272EB87E8395A /* Build configuration list for PBXProject "Legado" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 2EFA8535A04955DF845418B2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7F964AAAD0E4C99529F29473 /* XCRemoteSwiftPackageReference "Fuzi" */,
+				BD1586F9DA2079D70538F656 /* XCRemoteSwiftPackageReference "GRDB.swift" */,
+				132A09ACDBADAEFB098822F4 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				572B4A14EB4F81BFF47EB37F /* XCRemoteSwiftPackageReference "SwiftSoup" */,
+				337A1E29B7D14FE6531BCF2E /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				545F723F8243B8264D863A84 /* Legado */,
+				8086C70D204522BE22D900CC /* LegadoTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2ADE77793C20B552E7F80D26 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				27AD58CB7FFBA1DFF653BCE4 /* bookSources.json in Resources */,
+				AC13B72DE4256EE0A6A3A039 /* httpTTS.json in Resources */,
+				DD12C113D363123B8EB175D7 /* novel.json in Resources */,
+				1031D478C7B3CE76A38E11F6 /* rssSources.json in Resources */,
+				82607F2D84CC026FF69056CD /* sample.epub in Resources */,
+				44475E4A12D038B4CBF7C0B8 /* sample.wav in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FB93DF81CD275AAACC1099D7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85F3664EB88C09D78AE55377 /* Assets.xcassets in Resources */,
+				20BBBFE597EF067482F95CEC /* GPL.txt in Resources */,
+				7A3C0F0000D8867F20F011F5 /* ThirdParty.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5A75EE015A537D14B822DE9A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07E8C60A52980721C9058DBB /* LegadoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCC49AA83A8F2A053690E358 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B1C6973934798830A6AD532 /* ConfigViews.swift in Sources */,
+				E881A5DEBFE58A55C3919DF4 /* Discover.swift in Sources */,
+				BC4F3DBE6AE72F01D9ACE782 /* LegadoApp.swift in Sources */,
+				C14C8A594F20EB59010F8D76 /* Library.swift in Sources */,
+				0D04EDD67550AFD7A09131E7 /* LocalBooks.swift in Sources */,
+				14EE47EB596443CD928615A8 /* Models.swift in Sources */,
+				3A7EDD85F58CB2D4D6C4F3FD /* Narration.swift in Sources */,
+				B0E8AB631FEA59190AF537D2 /* Network.swift in Sources */,
+				81001E5A16AC5015F82210CE /* Pages.swift in Sources */,
+				C85F727D54F484F8657B0F9E /* ReaderView.swift in Sources */,
+				5F341FB2E9E650F8FC3BBE56 /* Rules.swift in Sources */,
+				ACF401D558D19B51B021FD3D /* Settings.swift in Sources */,
+				0B0EDB8A87CA01765969715B /* Shelf.swift in Sources */,
+				7B0D2908257809D63BE0516F /* Transfer.swift in Sources */,
+				F251FA83E39AB3E1413BA2C2 /* VoiceConfig.swift in Sources */,
+				7A4BE28EBB595BC36C55E219 /* VoiceEditor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		17A0898F1AAAAAB662625624 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 545F723F8243B8264D863A84 /* Legado */;
+			targetProxy = 6EFBA978D2E19D135BA78261 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1008F408AA1428A45896270A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		279372C4A648B73D30A64ED3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.elliottao.legado.app.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Legado.app/Legado";
+			};
+			name = Release;
+		};
+		3A170A988C78DAA1B821D2F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.elliottao.legado.app.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Legado.app/Legado";
+			};
+			name = Debug;
+		};
+		8AB3E3FCC8820D9722F576DE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BA82717EEACA8E58B6E6C2DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Legado/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.elliottao.legado.app.ios;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C944270FEB37CF0CCC46A458 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Legado/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.elliottao.legado.app.ios;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1799323148C07C0AECB8B810 /* Build configuration list for PBXNativeTarget "Legado" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA82717EEACA8E58B6E6C2DC /* Debug */,
+				C944270FEB37CF0CCC46A458 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		451503E854E225B81AFF0929 /* Build configuration list for PBXNativeTarget "LegadoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3A170A988C78DAA1B821D2F0 /* Debug */,
+				279372C4A648B73D30A64ED3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C5A9AF168B7272EB87E8395A /* Build configuration list for PBXProject "Legado" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8AB3E3FCC8820D9722F576DE /* Debug */,
+				1008F408AA1428A45896270A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		132A09ACDBADAEFB098822F4 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.4.1;
+			};
+		};
+		337A1E29B7D14FE6531BCF2E /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.21;
+			};
+		};
+		572B4A14EB4F81BFF47EB37F /* XCRemoteSwiftPackageReference "SwiftSoup" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/scinfu/SwiftSoup.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.9.6;
+			};
+		};
+		7F964AAAD0E4C99529F29473 /* XCRemoteSwiftPackageReference "Fuzi" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cezheng/Fuzi.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.3;
+			};
+		};
+		BD1586F9DA2079D70538F656 /* XCRemoteSwiftPackageReference "GRDB.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 7.8.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A057E76B5AEF421EC25EAF6 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD1586F9DA2079D70538F656 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+		4BE8A65F4024BC154C862F75 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 132A09ACDBADAEFB098822F4 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+		9FC1AA34F2E3978B9396EC90 /* Fuzi */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7F964AAAD0E4C99529F29473 /* XCRemoteSwiftPackageReference "Fuzi" */;
+			productName = Fuzi;
+		};
+		D192631F7D98C93E69C9B25E /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 337A1E29B7D14FE6531BCF2E /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		F679ABA63CD2BD11E85A4BA4 /* SwiftSoup */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 572B4A14EB4F81BFF47EB37F /* XCRemoteSwiftPackageReference "SwiftSoup" */;
+			productName = SwiftSoup;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 97C88D041936DFBF20C4AA23 /* Project object */;
+}

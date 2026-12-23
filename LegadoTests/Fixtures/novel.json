@@ -1,0 +1,11 @@
+{
+  "bookSourceName": "离线样本",
+  "bookSourceUrl": "https://books.example",
+  "futureField": {"test": 13},
+  "searchUrl": "/find?q={{key}}&page={{page}}",
+  "exploreUrl": "文学::/find?page={{page}}",
+  "ruleSearch": {"bookList":"class.result","name":"a@text","author":"span@text","bookUrl":"a@href"},
+  "ruleBookInfo": {"intro":"#intro@text","tocUrl":"#toc@href"},
+  "ruleToc": {"chapterList":"li","chapterName":"a@text","chapterUrl":"a@href","nextTocUrl":".next@href"},
+  "ruleContent": {"content":"#article@html","nextContentUrl":".more@href"}
+}

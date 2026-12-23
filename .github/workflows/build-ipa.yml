@@ -1,0 +1,31 @@
+name: Build unsigned IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+      DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
+    steps:
+      - uses: actions/checkout@v6
+      - name: Resolve pinned packages
+        run: xcodebuild -resolvePackageDependencies -project Legado.xcodeproj -scheme Legado -derivedDataPath "$DERIVED_DATA" -onlyUsePackageVersionsFromResolvedFile
+      - name: Run simulator tests
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for os,devs in json.load(sys.stdin)["devices"].items() if "iOS-26" in os for d in devs if d["name"].startswith("iPhone")))')
+          xcodebuild test -project Legado.xcodeproj -scheme Legado -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$DERIVED_DATA" -disableAutomaticPackageResolution -parallel-testing-enabled NO
+      - name: Archive and verify
+        run: bash Scripts/build-ipa.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Legado-unsigned
+          path: build/Legado-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
