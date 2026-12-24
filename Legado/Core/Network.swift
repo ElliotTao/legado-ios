@@ -12,12 +12,37 @@ struct NetworkClient {
             let (data,response)=try await session.data(for:request)
             guard let http=response as? HTTPURLResponse else {throw Problem("无效 HTTP 响应")}
             log("\(label) · HTTP \(http.statusCode) · \(data.count) B")
-            guard (200..<300).contains(http.statusCode) || accept.contains(http.statusCode) else {throw Problem("HTTP \(http.statusCode) · \(url.host ?? "")")}
+            guard (200..<300).contains(http.statusCode) || accept.contains(http.statusCode) else {
+                let detail=Self.errorDetail(from:data)
+                let suffix=detail.isEmpty ? "" : " · \(detail)"
+                throw Problem("HTTP \(http.statusCode) · \(url.host ?? "")\(suffix)",statusCode:http.statusCode)
+            }
             return (data,http)
         } catch let error as URLError {
             log("\(label) · \(error.errorCode)")
-            throw Problem("\(label) · \(error.localizedDescription)")
+            throw Problem("\(label) · \(error.localizedDescription)",urlErrorCode:error.code)
         }
+    }
+    static func errorDetail(from data:Data)->String {
+        guard !data.isEmpty else {return ""}
+        if let obj=try? JSONSerialization.jsonObject(with:data) as? Object {
+            for key in ["message","detail","reason","error"] {
+                if let text=obj[key] as? String,!text.trimmed.isEmpty {return String(text.trimmed.prefix(160))}
+                if let nested=obj[key] as? Object {
+                    for sub in ["message","detail","reason","msg"] {
+                        if let text=nested[sub] as? String,!text.trimmed.isEmpty {return String(text.trimmed.prefix(160))}
+                    }
+                }
+                if let list=obj[key] as? [Object],let first=list.first {
+                    for sub in ["msg","message","detail","reason"] {
+                        if let text=first[sub] as? String,!text.trimmed.isEmpty {return String(text.trimmed.prefix(160))}
+                    }
+                }
+            }
+        }
+        let raw=String(decoding:data,as:UTF8.self).trimmed
+        guard !raw.isEmpty,!raw.lowercased().hasPrefix("<!doctype"),!raw.lowercased().hasPrefix("<html") else {return ""}
+        return String(raw.prefix(160))
     }
     static func request(_ raw:String,base:String="",script:Script,headers:Object=[:])throws -> URLRequest {
         var raw=raw
@@ -174,24 +199,6 @@ struct BookRuleEngine {
         let body=pages.joined(separator:"\n").trimmed
         guard !body.isEmpty else {throw Problem("正文为空，请检查 ruleContent.content")}
         return body
-    }
-    func feed()async throws->[Article] {
-        if data.flag("singleUrl",false) {return [Article(source:source.id,title:source.name,url:base,intro:"",date:"")]}
-        let (page,url)=try await fetch(base,context(base))
-        let rule=Rule(script:context(url))
-        if !data.str("ruleArticles").isEmpty {
-            return try rule.list(data.str("ruleArticles"),page,nodes:true).map { row in
-                func field(_ key:String)throws->String {try rule.value(data.str(key),row)}
-                return try Article(source:source.id,title:field("ruleTitle"),url:field("ruleLink").absolute(url),intro:field("ruleDescription"),date:field("rulePubDate"))
-            }
-        }
-        let xml=try XMLDocument(string:page)
-        return xml.xpath("//*[local-name()='item' or local-name()='entry']").compactMap{node in
-            func field(_ tag:String)->String {node.xpath("./*[local-name()='\(tag)']").first?.stringValue.trimmed ?? ""}
-            let href=node.xpath("./*[local-name()='link']").first?["href"] ?? field("link")
-            if href.isEmpty {return nil}
-            return Article(source:source.id,title:field("title"),url:href.absolute(url),intro:field("description").or(field("summary")),date:field("pubDate").or(field("updated")))
-        }
     }
 }
 

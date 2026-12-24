@@ -175,11 +175,6 @@ struct RuleEditor:View {
                         let g=groups[i]
                         DisclosureGroup(g.0){ForEach(g.2,id:\.self){key in field(key,key,g.1)}}
                     }
-                } else if kind == .rss {
-                    Section("留空时自动解析 RSS / Atom"){
-                        Toggle("单一网页",isOn:flag("singleUrl",false));Toggle("网页 JavaScript",isOn:flag("enableJs"))
-                        ForEach(["ruleArticles","ruleTitle","ruleLink","ruleDescription","rulePubDate","ruleContent"],id:\.self){key in field(key,key)}
-                    }
                 } else {
                     Section("净化规则"){
                         field("匹配内容","pattern");field("替换为","replacement");field("生效范围，逗号分隔","scope");field("排除范围","excludeScope")
@@ -231,8 +226,7 @@ struct RuleEditor:View {
                         debug+="\n目录 \(item.chapters.count) 章"
                         if let first=item.chapters.first {debug+="\n"+String(try await engine.content(item.book,first).prefix(350))}
                     }
-                } else if kind == .rss {debug=try await lib.engine(c).feed().prefix(5).map(\.title).joined(separator:"\n")}
-                else {debug=LocalBooks.filtered(search,book:Book(name:"测试"),rules:[c])}
+                } else {debug=LocalBooks.filtered(search,book:Book(name:"测试"),rules:[c])}
             }catch{debug+="\n"+error.localizedDescription}
         }
     }

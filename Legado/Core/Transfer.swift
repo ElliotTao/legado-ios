@@ -44,7 +44,6 @@ struct ImportBatch:Identifiable {
             let type:Kind
             if let kind {type=kind}
             else if fields["bookSourceUrl"] != nil {type = .source}
-            else if fields["sourceUrl"] != nil {type = .rss}
             else if fields["pattern"] != nil {type = .replace}
             else if fields["url"] != nil {type = .tts}
             else {throw Problem("未识别的配置格式")}
@@ -87,7 +86,6 @@ struct Snapshot:Codable {
     var shelf:[ShelfItem]
     var prefs:Preferences
     var marks:[Mark]
-    var articles:[Article]
     var bodies:[String:[String:String]]
 }
 
@@ -175,10 +173,9 @@ enum Portable {
                 try save(item,bodies:snap.bodies[item.book.id] ?? [:])
             }
             for m in snap.marks where !marks.contains(where:{$0.id==m.id}) {marks.append(m)}
-            for a in snap.articles where !articles.contains(where:{$0.id==a.id}) {articles.append(a)}
             var settings=snap.prefs
             settings.davURL=prefs.davURL;settings.autoSync=prefs.autoSync;settings.engine=""
-            prefs=settings;savePrefs();persist(marks,"marks");persist(articles,"articles")
+            prefs=settings;savePrefs();persist(marks,"marks")
         }
         for record in batch.progress {
             if var b=books.first(where:{$0.name==record.name && $0.author==record.author}) {record.apply(to:&b);progress(b)}
@@ -194,7 +191,7 @@ enum Portable {
         for kind in Kind.allCases {try Portable.export(sources(kind)).write(to:dir.appendingPathComponent(kind.file))}
         var settings=prefs
         settings.davURL="";settings.autoSync=false
-        var snap=Snapshot(shelf:[],prefs:settings,marks:marks,articles:articles,bodies:[:])
+        var snap=Snapshot(shelf:[],prefs:settings,marks:marks,bodies:[:])
         for book in books {
             let list=try chapters(book)
             snap.shelf.append(ShelfItem(book:book,chapters:list))

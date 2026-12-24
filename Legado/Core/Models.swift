@@ -3,7 +3,13 @@ import Security
 
 struct Problem: LocalizedError {
     let errorDescription: String?
-    init(_ message: String) { errorDescription = message }
+    let statusCode: Int?
+    let urlErrorCode: URLError.Code?
+    init(_ message: String, statusCode: Int? = nil, urlErrorCode: URLError.Code? = nil) {
+        errorDescription = message
+        self.statusCode = statusCode
+        self.urlErrorCode = urlErrorCode
+    }
 }
 typealias Object = [String: Any]
 func json(_ value: Any, pretty: Bool = false) throws -> String {
@@ -50,17 +56,17 @@ extension String {
 func now() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
 enum Kind: String, Codable, CaseIterable, Identifiable {
-    case source = "bookSource", rss = "rssSource", replace = "replaceRule", tts = "httpTTS"
+    case source = "bookSource", replace = "replaceRule", tts = "httpTTS"
     var id:String { rawValue }
-    var file:String { (self == .rss ? "rssSources" : rawValue) + ".json" }
+    var file:String { rawValue + ".json" }
     var title:String {
-        switch self { case .source: return "书源"; case .rss:return "RSS 订阅源"; case .replace: return "替换规则"; case .tts:return "朗读引擎" }
+        switch self { case .source: return "书源"; case .replace: return "替换规则"; case .tts:return "朗读引擎" }
     }
     var icon:String {
-        switch self { case .source:return "books.vertical";case .rss:return "dot.radiowaves.left.and.right";case .replace:return "text.badge.checkmark";case .tts:return "waveform" }
+        switch self { case .source:return "books.vertical";case .replace:return "text.badge.checkmark";case .tts:return "waveform" }
     }
-    var nameKey:String { self == .source ? "bookSourceName" : self == .rss ? "sourceName" : "name" }
-    var key:String { self == .source ? "bookSourceUrl" : self == .rss ? "sourceUrl" : "id" }
+    var nameKey:String { self == .source ? "bookSourceName" : "name" }
+    var key:String { self == .source ? "bookSourceUrl" : "id" }
     var enabledKey:String { self == .replace ? "isEnabled" : "enabled" }
 }
 
@@ -128,16 +134,6 @@ struct Mark:Codable, Identifiable {
     var offset:Int
     var label:String
     var note = ""
-}
-struct Article:Codable, Identifiable, Hashable {
-    var source:String
-    var title:String
-    var url:String
-    var intro:String
-    var date:String
-    var read = false
-    var star = false
-    var id:String { source + "|" + url }
 }
 struct Preferences:Codable, Equatable {
     var size = 21.0, spacing = 8.0, paragraph = 12.0

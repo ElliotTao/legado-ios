@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Panel:String,Identifiable {case contents="目录",marks="书签与评论",search="正文搜索",style="阅读设置",speech="朗读",replace="净化规则";var id:String{rawValue}}
+enum Panel:String,Identifiable {case contents="目录",marks="书签与评论",search="正文搜索",speech="朗读",replace="净化规则";var id:String{rawValue}}
 struct ReaderView:View {
     @EnvironmentObject var lib:Library
     @Environment(\.dismiss) var dismiss
@@ -16,7 +16,8 @@ struct ReaderView:View {
     @State private var images=[String:UIImage]()
     @State private var panel:Panel?
     @State private var jump=0
-    @State private var menu=true
+    @State private var menu=false
+    @State private var showStyle=false
     @State private var loading=true
     @State private var error=""
     @State private var request:Task<Void,Never>?
@@ -35,135 +36,247 @@ struct ReaderView:View {
     var page:Int {ranges.lastIndex(where:{$0.location<=book.offset}) ?? 0}
     var voice:VoiceConfig? {lib.config(prefs.engine).map{VoiceConfig($0)}}
     var highlight:NSRange? {audio.segment.map{NSRange(location:$0.offset,length:$0.text.utf16.count)}}
+    var totalChapters:Int {max(book.count,chapters.count)}
+
     var body:some View {
-        VStack(spacing:4) {
-            header
-            if prefs.showHeader {readerHeader}
-            GeometryReader {proxy in
-                ZStack {
-                    if loading {ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)}
-                    else if !error.isEmpty {ContentUnavailableView {Label("无法打开章节",systemImage:"exclamationmark.book.closed")}description:{Text(error)}actions:{Button("重新加载"){load(book.index,offset:book.offset)}}}
-                    else {pages}
-                }.onChange(of:proxy.size,initial:true){size=proxy.size;scheduleRender()}
+        ZStack {
+            // Base layer: independent reading canvas whose geometry never changes when menu/style toggles.
+            readingCanvas
+                .foregroundStyle(Color(uiColor:theme.1))
+
+            // Middle layer: floating translucent top & bottom controls.
+            if menu && !showStyle {
+                VStack(spacing:0) {
+                    topMenuBar
+                    Spacer(minLength:0)
+                    bottomMenuBar
+                }
+                .transition(.opacity)
             }
-            .padding(.leading,prefs.marginLeft).padding(.trailing,prefs.marginRight)
-            .padding(.top,prefs.marginTop).padding(.bottom,prefs.marginBottom)
-            if prefs.showFooter {readerFooter}
-            footer
+
+            // Top layer: compact live style overlay leaving upper >55% reading area unobstructed and undimmed.
+            if showStyle {
+                GeometryReader { proxy in
+                    VStack(spacing:0) {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                withAnimation(.easeOut(duration:0.2)) {showStyle=false}
+                            }
+                        ReaderStylePanel(
+                            prefs:$lib.prefs,
+                            onClose:{withAnimation(.easeOut(duration:0.2)) {showStyle=false}}
+                        )
+                        .frame(height:min(360,max(290,proxy.size.height*0.44)))
+                    }
+                }
+                .ignoresSafeArea(edges:.bottom)
+                .transition(.move(edge:.bottom).combined(with:.opacity))
+            }
         }
-        .foregroundStyle(Color(uiColor:theme.1))
-        .background {Color(uiColor:theme.0).ignoresSafeArea().overlay {
-            if !prefs.background.isEmpty,let image=UIImage(contentsOfFile:Library.root.appendingPathComponent("paper.jpg").path) {
-                GeometryReader {proxy in Image(uiImage:image).resizable().scaledToFill().frame(width:proxy.size.width,height:proxy.size.height).clipped().opacity(prefs.backgroundAlpha/100)}.ignoresSafeArea()
+        .background {
+            Color(uiColor:theme.0).ignoresSafeArea().overlay {
+                if !prefs.background.isEmpty,let image=UIImage(contentsOfFile:Library.root.appendingPathComponent("paper.jpg").path) {
+                    GeometryReader { proxy in
+                        Image(uiImage:image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width:proxy.size.width,height:proxy.size.height)
+                            .clipped()
+                            .opacity(prefs.backgroundAlpha/100)
+                    }.ignoresSafeArea()
+                }
             }
-        }}
+        }
         .statusBarHidden(prefs.hideStatus)
-        .sheet(item:$panel) {item in
-            NavigationStack{panelView(item).navigationTitle(item.rawValue).navigationBarTitleDisplayMode(.inline).toolbar{ToolbarItem(placement:.confirmationAction){Button("完成"){panel=nil}}}}
+        .sheet(item:$panel) { item in
+            NavigationStack {
+                panelView(item)
+                    .navigationTitle(item.rawValue)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement:.confirmationAction) {Button("完成"){panel=nil}}
+                    }
+            }
         }
         .alert("朗读失败",isPresented:Binding(get:{audio.error != nil},set:{if !$0 {audio.error=nil}})){Button("好"){}}message:{Text(audio.error ?? "")}
         .alert("在线朗读",isPresented:$confirm) {
             Button("取消",role:.cancel){}
             Button("继续"){if let v=voice {UserDefaults.standard.set(true,forKey:v.consentKey)};speak()}
-        }message:{Text("朗读正文将分段发送至 \(voice?.name ?? "")，可能产生费用。")}
+        } message:{Text("朗读正文将分段发送至 \(voice?.name ?? "")，可能产生费用。")}
         .task {await begin()}
-        .onAppear {UIDevice.current.isBatteryMonitoringEnabled=true}
-        .onChange(of:prefs){old,new in
+        .onChange(of:prefs) { old,new in
             if old.direction != new.direction {AppDelegate.orient(new.direction)}
-            let needsReflow=old.size != new.size || old.spacing != new.spacing || old.paragraph != new.paragraph || old.letterSpacing != new.letterSpacing || old.indent != new.indent || old.turning != new.turning || old.font != new.font || old.weight != new.weight || old.bold != new.bold || old.conversion != new.conversion || old.theme != new.theme || old.textHex != new.textHex
-            if needsReflow {scheduleRender()}
+            let needsReflow=old.size != new.size
+                || old.spacing != new.spacing
+                || old.paragraph != new.paragraph
+                || old.letterSpacing != new.letterSpacing
+                || old.indent != new.indent
+                || old.turning != new.turning
+                || old.font != new.font
+                || old.weight != new.weight
+                || old.bold != new.bold
+                || old.underline != new.underline
+                || old.conversion != new.conversion
+                || old.theme != new.theme
+                || old.textHex != new.textHex
+                || old.backgroundHex != new.backgroundHex
+                || old.backgroundAlpha != new.backgroundAlpha
+            if needsReflow {render()}
             if audio.active && (old.engine != new.engine || old.speed != new.speed || old.minutes != new.minutes) {audio.stop()}
         }
-        .onChange(of:audio.segment){_,s in if let s {move(s.offset)}}
-        .onChange(of:phase){if phase != .active {save()}}
+        .onChange(of:audio.segment) { _,s in if let s {move(s.offset)} }
+        .onChange(of:phase) { if phase != .active {save()} }
         .onDisappear {
             request?.cancel();renderJob?.cancel();saveJob?.cancel();audio.stop();audio.onEnd=nil;audio.skip=nil;save()
-            AppDelegate.orient(0);UIDevice.current.isBatteryMonitoringEnabled=false
+            AppDelegate.orient(0)
             if prefs.autoSync {let b=book;lib.perform{try await lib.sync(b)}}
         }
     }
-    var header:some View {
-        HStack {
-            if menu {Button{dismiss()}label:{Image(systemName:"chevron.down").frame(width:38,height:38)}}
-            if prefs.titleMode != 2 {Text(title).lineLimit(1).font(.system(size:prefs.titleSize,weight:prefs.weight == 1 ? .semibold:.regular)).frame(maxWidth:.infinity,alignment:prefs.titleMode == 1 ? .center:.leading).padding(.top,prefs.titleTop).padding(.bottom,prefs.titleBottom).opacity(menu ? 1:0.6)}
-            Spacer()
-            if menu {
-                Button{panel = .search}label:{Image(systemName:"magnifyingglass").frame(width:36,height:38)}
-                Menu {
-                    Button("添加书签",systemImage:"bookmark"){addMark("")}
-                    Button("书签与评论",systemImage:"text.bubble"){panel = .marks}
-                    Button("正文净化",systemImage:"text.badge.checkmark"){panel = .replace}
-                    Button("朗读设置",systemImage:"waveform"){panel = .speech}
-                } label:{Image(systemName:"ellipsis.circle").frame(width:36,height:38)}
-            }
-        }.frame(height:42).padding(.horizontal,15)
-    }
-    var readerHeader:some View {
+
+    var readingCanvas:some View {
         VStack(spacing:0) {
-            HStack(spacing:4) {
-                info(prefs.headerLeft,alignment:.leading)
-                info(prefs.headerCenter,alignment:.center)
-                info(prefs.headerRight,alignment:.trailing)
+            if prefs.titleMode != 2 {
+                Text(title)
+                    .lineLimit(1)
+                    .font(.system(size:prefs.titleSize,weight:prefs.weight == 1 ? .semibold:.regular))
+                    .frame(maxWidth:.infinity,alignment:prefs.titleMode == 1 ? .center:.leading)
+                    .padding(.leading,prefs.marginLeft)
+                    .padding(.trailing,prefs.marginRight)
+                    .padding(.top,prefs.titleTop)
+                    .padding(.bottom,prefs.titleBottom)
+                    .opacity(0.65)
             }
-            .padding(.top,prefs.headerTop).padding(.bottom,prefs.headerBottom)
-            .padding(.leading,prefs.headerLeftMargin).padding(.trailing,prefs.headerRightMargin)
-            if prefs.showHeaderLine {Divider().padding(.horizontal,prefs.headerLeftMargin)}
-        }.font(.caption2).foregroundStyle(Color(uiColor:theme.1).opacity(0.7))
-    }
-    var readerFooter:some View {
-        VStack(spacing:0) {
-            if prefs.showFooterLine {Divider().padding(.horizontal,prefs.footerLeftMargin)}
-            HStack(spacing:4) {
-                info(prefs.footerLeft,alignment:.leading)
-                info(prefs.footerCenter,alignment:.center)
-                info(prefs.footerRight,alignment:.trailing)
-            }
-            .padding(.top,prefs.footerTop).padding(.bottom,prefs.footerBottom)
-            .padding(.leading,prefs.footerLeftMargin).padding(.trailing,prefs.footerRightMargin)
-        }.font(.caption2).foregroundStyle(Color(uiColor:theme.1).opacity(0.7))
-    }
-    @ViewBuilder func info(_ value:Int,alignment:HorizontalAlignment)->some View {
-        let pageText="\(page+1) / \(max(1,ranges.count))"
-        let percentage="\(Int(100*Double(book.offset)/Double(max(1,text.utf16.count))))%"
-        let battery=UIDevice.current.batteryLevel >= 0 ? "🔋 \(Int(UIDevice.current.batteryLevel*100))%":"🔋"
-        let content:String = switch value {
-        case 1: book.name
-        case 2: Date.now.formatted(date:.omitted,time:.shortened)
-        case 3: battery
-        case 4: pageText
-        case 5: percentage
-        case 6: pageText+" · "+percentage
-        case 7: title
-        case 8: Date.now.formatted(date:.omitted,time:.shortened)+" · "+battery
-        case 9: Date.now.formatted(date:.omitted,time:.shortened)+" · "+battery
-        case 10: battery
-        case 11: percentage
-        default: ""
-        }
-        Text(content).lineLimit(1).frame(maxWidth:.infinity,alignment:alignment == .leading ? .leading:alignment == .trailing ? .trailing:.center)
-    }
-    var footer:some View {
-        VStack(spacing:8) {
-            HStack{
-                Text("第 \(book.index+1) / \(max(1,book.count)) 章")
-                Spacer()
-                if prefs.turning != 0 {Text("\(page+1) / \(max(1,ranges.count)) 页")}
-                else {Text("\(Int(100*Double(book.offset)/Double(max(1,text.utf16.count))))%")}
-            }.font(.caption2.monospacedDigit()).opacity(0.65)
-            if menu {
-                HStack {
-                    control("list.bullet","目录"){panel = .contents}
-                    Spacer();control("backward.end","上章"){step(-1)}
-                    Spacer();control(audio.active ? audio.paused ? "play.fill":"pause.fill":"headphones",audio.active ? audio.paused ? "继续":"暂停":"朗读"){play()}
-                    Spacer();control("forward.end","下章"){step(1)}
-                    Spacer();control("textformat.size","设置"){panel = .style}
+            GeometryReader { proxy in
+                ZStack {
+                    if loading {
+                        ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)
+                    } else if !error.isEmpty {
+                        ContentUnavailableView {
+                            Label("无法打开章节",systemImage:"exclamationmark.book.closed")
+                        } description: {
+                            Text(error)
+                        } actions: {
+                            Button("重新加载") {load(book.index,offset:book.offset)}
+                        }
+                    } else {
+                        pages
+                    }
+                }
+                .onChange(of:proxy.size,initial:true) { _,newSize in
+                    guard newSize != .zero,newSize != size else {return}
+                    size=newSize
+                    scheduleRender()
                 }
             }
-        }.padding(.horizontal,22).frame(height:menu ? 80:26)
+            .padding(.leading,prefs.marginLeft)
+            .padding(.trailing,prefs.marginRight)
+            .padding(.top,prefs.marginTop)
+            .padding(.bottom,prefs.marginBottom)
+
+            bottomProgressBar
+        }
     }
+
+    var bottomProgressBar:some View {
+        let progress=Style.totalProgress(
+            chapterIndex:book.index,
+            chapterCount:totalChapters,
+            offset:book.offset,
+            chapterLength:text.utf16.count
+        )
+        return HStack(spacing:8) {
+            Text("第 \(book.index+1) / \(max(1,totalChapters)) 章")
+                .lineLimit(1)
+            Spacer()
+            if prefs.turning != 0 {
+                Text("\(page+1) / \(max(1,ranges.count)) 页 · \(progress)")
+                    .lineLimit(1)
+            } else {
+                Text(progress)
+                    .lineLimit(1)
+            }
+        }
+        .font(.caption2.monospacedDigit())
+        .opacity(0.65)
+        .padding(.horizontal,20)
+        .frame(height:26)
+    }
+
+    var topMenuBar:some View {
+        HStack(spacing:8) {
+            Button {dismiss()} label:{
+                Image(systemName:"chevron.down")
+                    .font(.body.weight(.medium))
+                    .frame(width:36,height:36)
+            }
+            VStack(alignment:.leading,spacing:1) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if !book.name.isEmpty && book.name != title {
+                    Text(book.name)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth:.infinity,alignment:.leading)
+            Button {menu=false;panel = .search} label:{
+                Image(systemName:"magnifyingglass")
+                    .frame(width:36,height:36)
+            }
+            Menu {
+                Button("添加书签",systemImage:"bookmark") {menu=false;addMark("")}
+                Button("书签与评论",systemImage:"text.bubble") {menu=false;panel = .marks}
+                Button("正文净化",systemImage:"text.badge.checkmark") {menu=false;panel = .replace}
+                Button("朗读设置",systemImage:"waveform") {menu=false;panel = .speech}
+            } label:{
+                Image(systemName:"ellipsis.circle")
+                    .frame(width:36,height:36)
+            }
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal,12)
+        .padding(.vertical,6)
+        .background(.ultraThinMaterial,ignoresSafeAreaEdges:.top)
+        .overlay(alignment:.bottom) {Divider().opacity(0.5)}
+    }
+
+    var bottomMenuBar:some View {
+        HStack {
+            control("list.bullet","目录") {menu=false;panel = .contents}
+            Spacer()
+            control("backward.end","上章") {step(-1)}
+            Spacer()
+            control(audio.active ? audio.paused ? "play.fill":"pause.fill":"headphones",audio.active ? audio.paused ? "继续":"暂停":"朗读") {play()}
+            Spacer()
+            control("forward.end","下章") {step(1)}
+            Spacer()
+            control("textformat.size","版面") {
+                withAnimation(.easeOut(duration:0.2)) {
+                    menu=false
+                    showStyle=true
+                }
+            }
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal,22)
+        .padding(.top,10)
+        .padding(.bottom,8)
+        .background(.ultraThinMaterial,ignoresSafeAreaEdges:.bottom)
+        .overlay(alignment:.top) {Divider().opacity(0.5)}
+    }
+
     func control(_ icon:String,_ name:String,_ action:@escaping ()->Void)->some View {
-        Button(action:action){VStack(spacing:6){Image(systemName:icon).font(.title3).frame(height:22);Text(name).font(.caption)}.frame(minWidth:42)}
+        Button(action:action) {
+            VStack(spacing:5) {
+                Image(systemName:icon).font(.title3).frame(height:22)
+                Text(name).font(.caption2)
+            }.frame(minWidth:44)
+        }
     }
+
     @ViewBuilder var pages:some View {
         Group {
             if prefs.turning==0 {
@@ -180,10 +293,18 @@ struct ReaderView:View {
                 PagedText(text:rendered,ranges:ranges,current:page,mode:prefs.turning,mark:highlight,background:theme.0,onPage:{i in if ranges.indices.contains(i){move(ranges[i].location)}}).id(prefs.turning)
             }
         }.contentShape(Rectangle()).simultaneousGesture(SpatialTapGesture().onEnded{value in
-            if prefs.turning==0 || (value.location.x>size.width*0.27 && value.location.x<size.width*0.73) {menu.toggle()}
-            else {turn(value.location.x<size.width/2 ? -1:1)}
+            if showStyle {
+                withAnimation(.easeOut(duration:0.2)) {showStyle=false}
+            } else if menu {
+                withAnimation(.easeOut(duration:0.2)) {menu=false}
+            } else if prefs.turning==0 || (value.location.x>size.width*0.27 && value.location.x<size.width*0.73) {
+                withAnimation(.easeOut(duration:0.2)) {menu=true}
+            } else {
+                turn(value.location.x<size.width/2 ? -1:1)
+            }
         })
     }
+
     func turn(_ delta:Int){
         let next=page+delta
         if ranges.indices.contains(next){backwards=delta<0;withAnimation(.easeOut(duration:0.22)){move(ranges[next].location)}}
@@ -241,7 +362,7 @@ struct ReaderView:View {
     func scheduleRender(){
         renderJob?.cancel()
         renderJob=Task {
-            do {try await Task.sleep(for:.milliseconds(140))} catch {return}
+            do {try await Task.sleep(for:.milliseconds(70))} catch {return}
             guard !Task.isCancelled else{return}
             render()
         }
@@ -283,7 +404,6 @@ struct ReaderView:View {
     }
     @ViewBuilder func panelView(_ which:Panel)->some View {
         switch which {
-        case .style:ReaderSettings(prefs:$lib.prefs,previewTitle:title,previewText:String(text.prefix(1_200)))
         case .replace:ConfigList(kind:.replace)
         case .speech:
             Form {
@@ -357,4 +477,3 @@ struct ReaderView:View {
         }
     }
 }
-

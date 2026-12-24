@@ -62,7 +62,6 @@ final class Store {
     @Published var books:[Book]=[]
     @Published var configs:[Config]=[]
     @Published var marks:[Mark]=[]
-    @Published var articles:[Article]=[]
     @Published var prefs=Preferences()
     @Published var message:String?
     @Published var pending:ImportBatch?
@@ -76,13 +75,17 @@ final class Store {
         try FileManager.default.createDirectory(at:url,withIntermediateDirectories:true)
         return url
     }
+    private struct StoredConfig: Decodable {
+        let value: Config?
+        init(from decoder: Decoder) { value = try? Config(from: decoder) }
+    }
     init(store:Store) throws {
         self.store=store
         books=try store.get("books",default:[])
-        configs=try store.get("configs",default:[])
+        let storedConfigs:[StoredConfig]=try store.get("configs",default:[])
+        configs=storedConfigs.compactMap(\.value)
         prefs=try store.get("settings",default:Preferences())
         marks=try store.get("marks",default:[])
-        articles=try store.get("articles",default:[])
     }
     static func open()throws ->Library {
         if let fonts=try? FileManager.default.contentsOfDirectory(at:folder("Fonts"),includingPropertiesForKeys:nil){for font in fonts {_ = Style.register(font)}};let path=try folder("").appendingPathComponent("library.sqlite").path

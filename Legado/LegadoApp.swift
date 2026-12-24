@@ -35,8 +35,7 @@ struct RootView:View {
         TabView(selection:$lib.tab) {
             NavigationStack { ShelfView() }.tabItem{Label("书架",systemImage:"books.vertical.fill")}.tag(0)
             NavigationStack { Discovery() }.tabItem{Label("发现",systemImage:"safari.fill")}.tag(1)
-            NavigationStack { Feeds() }.tabItem{Label("订阅",systemImage:"dot.radiowaves.left.and.right")}.tag(2)
-            NavigationStack { SettingsHome() }.tabItem{Label("我的",systemImage:"person.crop.circle.fill")}.tag(3)
+            NavigationStack { SettingsHome() }.tabItem{Label("我的",systemImage:"person.crop.circle.fill")}.tag(2)
         }
         .preferredColorScheme(lib.prefs.appearance==0 ? nil:lib.prefs.appearance==1 ? .light:.dark)
         .onChange(of:lib.prefs){lib.savePrefs()}

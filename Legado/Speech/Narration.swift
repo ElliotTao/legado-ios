@@ -60,23 +60,35 @@ struct Segment:Equatable {
     init(_ config:VoiceConfig,speed:Double,key:String,client:NetworkClient) {
         self.config=config;self.speed=speed;self.key=key;self.client=client
     }
-    func play(_ index:Int,segments:[Segment],done:@escaping (Result<Void,Error>)->Void) {
-        completion=done
-        for n in index..<min(segments.count,index+config.concurrency) where queue[n]==nil {
-            let text=segments[n].text
-            queue[n]=Task { [config,speed,key,client] in
-                try await config.audio(text,speed:speed,key:key,client:client)
-            }
+    private func enqueue(_ idx:Int,segments:[Segment]) {
+        guard segments.indices.contains(idx),queue[idx]==nil else {return}
+        let text=segments[idx].text
+        queue[idx]=Task { [config,speed,key,client] in
+            try await config.audio(text,speed:speed,key:key,client:client)
         }
+    }
+    func play(_ index:Int,segments:[Segment],done:@escaping (Result<Void,Error>)->Void) {
+        playing?.cancel()
+        completion=done
+        enqueue(index,segments:segments)
         playing=Task {
             do {
                 guard let task=queue[index] else {return}
                 let data=try await task.value
                 queue[index]=nil
                 try Task.checkCancellation()
-                let audio=try AVAudioPlayer(data:data)
+                let audio:AVAudioPlayer
+                if let direct=try? AVAudioPlayer(data:data) {
+                    audio=direct
+                } else {
+                    audio=try AVAudioPlayer(data:data,fileTypeHint:AVFileType.mp3.rawValue)
+                }
                 audio.delegate=self;player=audio
                 if !paused && !audio.play() {throw Problem("此音频格式无法播放")}
+                let prefetchEnd=min(segments.count,index+config.concurrency)
+                if index+1<prefetchEnd {
+                    for n in (index+1)..<prefetchEnd {enqueue(n,segments:segments)}
+                }
             } catch { if !Task.isCancelled {done(.failure(error))} }
         }
     }

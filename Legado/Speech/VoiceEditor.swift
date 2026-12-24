@@ -106,8 +106,9 @@ struct VoiceEditor:View {
     }
     func prepared()throws->(VoiceConfig,String) {
         var v=voice
+        v.name=v.name.trimmed;v.url=v.url.trimmed;v.voice=v.voice.trimmed;v.model=v.model.trimmed
         if useRows {v.headers=try rowJSON()}
-        let k=v.extractSecret().or(secret)
+        let k=v.extractSecret().or(secret.trimmed).trimmed
         _=try v.config();_=try v.request(sample,speed:speed,key:"REDACTED")
         return (v,k)
     }

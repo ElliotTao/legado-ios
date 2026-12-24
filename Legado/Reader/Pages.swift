@@ -70,6 +70,13 @@ enum Style {
         }
         return result
     }
+    static func totalProgress(chapterIndex:Int,chapterCount:Int,offset:Int,chapterLength:Int)->String {
+        guard chapterCount>0 else {return "0.0%"}
+        let index=min(max(0,chapterIndex),chapterCount-1)
+        let fraction=chapterLength>0 ? min(1.0,max(0.0,Double(offset)/Double(chapterLength))):0.0
+        let percent=min(100.0,max(0.0,(Double(index)+fraction)/Double(chapterCount)*100.0))
+        return String(format:"%.1f%%",percent)
+    }
 }
 extension UIColor {
     convenience init?(hex:String) {
@@ -180,7 +187,10 @@ struct PagedText:UIViewControllerRepresentable {
     }
     func updateUIViewController(_ vc:UIPageViewController,context:Context){
         let d=context.coordinator
-        let update=d.parent.text !== text || d.parent.mark != mark
+        let update=d.parent.text !== text
+            || d.parent.mark != mark
+            || d.parent.ranges != ranges
+            || !d.parent.background.isEqual(background)
         d.parent=self
         let old=(vc.viewControllers?.first as? Controller)?.index
         if (update || old != current),let c=d.controller(current) {
