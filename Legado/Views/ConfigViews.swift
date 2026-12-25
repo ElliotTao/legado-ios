@@ -71,16 +71,31 @@ struct ConfigList:View {
         }
     }
     private func configRow(_ entry:Config)->some View {
-        HStack {
+        let checked=selecting && selected.contains(entry.id)
+        return HStack {
             Button {
-                if selecting {if selected.contains(entry.id){selected.remove(entry.id)}else{selected.insert(entry.id)}}
-                else {editor=entry}
+                if !selecting {
+                    editor=entry
+                } else if checked {
+                    selected.remove(entry.id)
+                } else {
+                    selected.insert(entry.id)
+                }
             } label: {
-                Group {
-                    if selecting {Image(systemName:selected.contains(entry.id) ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(selected.contains(entry.id) ? Color.jade:Color.secondary)}
-                    else {VStack(alignment:.leading,spacing:6){Text(entry.name).foregroundStyle(.primary).lineLimit(1);Text(description(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(1)}}
+                HStack(spacing:12) {
+                    if selecting {
+                        Image(systemName:checked ? "checkmark.circle.fill":"circle")
+                            .font(.title2)
+                            .foregroundStyle(checked ? Color.jade:Color.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment:.leading,spacing:6) {
+                        Text(entry.name).foregroundStyle(.primary).lineLimit(1)
+                        Text(description(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
             }.buttonStyle(.plain)
+            .accessibilityAddTraits(checked ? .isSelected:[])
             if !selecting && kind == .tts {
                 Button(lib.prefs.engine==entry.id ? "使用中":"使用"){confirm=entry}.buttonStyle(.bordered).disabled(lib.prefs.engine==entry.id)
             } else if !selecting {

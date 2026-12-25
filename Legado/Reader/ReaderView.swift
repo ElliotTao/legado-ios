@@ -1,6 +1,9 @@
 import SwiftUI
 
-enum Panel:String,Identifiable {case contents="目录",marks="书签与评论",search="正文搜索",speech="朗读",replace="净化规则";var id:String{rawValue}}
+enum Panel:String,Identifiable {
+    case contents="目录",marks="书签与评论",search="正文搜索",speech="朗读",replace="净化规则",source="换源"
+    var id:String {rawValue}
+}
 struct ReaderView:View {
     @EnvironmentObject var lib:Library
     @Environment(\.dismiss) var dismiss
@@ -95,7 +98,11 @@ struct ReaderView:View {
                     .navigationTitle(item.rawValue)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItem(placement:.confirmationAction) {Button("完成"){panel=nil}}
+                        if item == .source {
+                            ToolbarItem(placement:.cancellationAction) {Button("取消"){panel=nil}}
+                        } else {
+                            ToolbarItem(placement:.confirmationAction) {Button("完成"){panel=nil}}
+                        }
                     }
             }
         }
@@ -105,6 +112,15 @@ struct ReaderView:View {
             Button("继续"){if let v=voice {UserDefaults.standard.set(true,forKey:v.consentKey)};speak()}
         } message:{Text("朗读正文将分段发送至 \(voice?.name ?? "")，可能产生费用。")}
         .task {await begin()}
+        .onChange(of:lib.reading) { _,updated in
+            // 换源沿用原书 ID，全屏阅读页会继续使用当前的 @State。
+            guard let updated,updated.id == book.id else {return}
+            panel=nil
+            book=updated
+            found=[]
+            sheetMessage=""
+            reloadChapters()
+        }
         .onChange(of:prefs) { old,new in
             if old.direction != new.direction {AppDelegate.orient(new.direction)}
             let needsReflow=old.size != new.size
@@ -150,14 +166,25 @@ struct ReaderView:View {
             GeometryReader { proxy in
                 ZStack {
                     if loading {
-                        ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)
+                        VStack(spacing:16) {
+                            ProgressView()
+                            Button("返回") {dismiss()}.buttonStyle(.bordered)
+                        }.frame(maxWidth:.infinity,maxHeight:.infinity)
                     } else if !error.isEmpty {
                         ContentUnavailableView {
-                            Label("无法打开章节",systemImage:"exclamationmark.book.closed")
+                            Label("无法打开章节",systemImage:"exclamationmark.triangle")
                         } description: {
                             Text(error)
                         } actions: {
-                            Button("重新加载") {load(book.index,offset:book.offset)}
+                            if !book.local {
+                                Button("切换书源",action:showSources)
+                                    .buttonStyle(.borderedProminent)
+                                    .foregroundStyle(.white)
+                            }
+                            HStack {
+                                Button("返回") {dismiss()}
+                                Button("重新加载",action:reloadChapters)
+                            }.buttonStyle(.bordered)
                         }
                     } else {
                         pages
@@ -209,7 +236,7 @@ struct ReaderView:View {
                 Image(systemName:"chevron.down")
                     .font(.body.weight(.medium))
                     .frame(width:36,height:36)
-            }
+            }.accessibilityLabel("返回")
             VStack(alignment:.leading,spacing:1) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -222,6 +249,13 @@ struct ReaderView:View {
                 }
             }
             .frame(maxWidth:.infinity,alignment:.leading)
+            if !book.local {
+                Button(action:showSources) {
+                    Label("切换书源",systemImage:"arrow.triangle.2.circlepath")
+                        .labelStyle(.iconOnly)
+                        .frame(width:36,height:36)
+                }
+            }
             Button {menu=false;panel = .search} label:{
                 Image(systemName:"magnifyingglass")
                     .frame(width:36,height:36)
@@ -316,14 +350,27 @@ struct ReaderView:View {
         saveJob?.cancel();saveJob=Task {try? await Task.sleep(for:.milliseconds(400));if !Task.isCancelled {save()}}
     }
     func save(){guard !loading,error.isEmpty else{return};book.time=now();lib.progress(book)}
+    func showSources() {
+        menu=false
+        panel = .source
+    }
     func begin() async {
         AppDelegate.orient(prefs.direction)
+        if prefs.autoSync {
+            do {
+                try await lib.sync(book)
+                book=lib.book(book.id) ?? book
+            } catch {lib.record(error.localizedDescription)}
+            guard !Task.isCancelled else {return}
+        }
+        audio.skip={delta in step(delta)}
+        audio.onEnd={step(1)}
+        reloadChapters()
+    }
+    func reloadChapters() {
         do {
-            if prefs.autoSync {do{try await lib.sync(book);book=lib.book(book.id) ?? book}catch{lib.record(error.localizedDescription)}}
             chapters=try lib.chapters(book)
             guard chapters.indices.contains(book.index) else {throw Problem("目录为空")}
-            audio.skip={delta in step(delta)}
-            audio.onEnd={step(1)}
             load(book.index,offset:book.offset)
         }catch{self.error=error.localizedDescription;loading=false}
     }
@@ -404,6 +451,7 @@ struct ReaderView:View {
     }
     @ViewBuilder func panelView(_ which:Panel)->some View {
         switch which {
+        case .source:Discovery(replacing:book)
         case .replace:ConfigList(kind:.replace)
         case .speech:
             Form {
